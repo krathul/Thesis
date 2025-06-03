@@ -1,0 +1,6 @@
+main.*
+*.fls
+*.aux
+.DS_Store
+!main.tex
+main-blx.bib

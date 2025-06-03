@@ -1,0 +1,75 @@
+\chapter{Introduction}\label{chapter1}
+Before we move on to more specifics, we briefly introduce some needed
+background.
+
+\section{Background}
+All of the topics discussed here will be covered in detail in
+\cref{Chapter2}.
+
+\subsection{Real Time System}
+The defining characteristics of a real-time system is that the task
+execution is subjected to temporal constraints. Based on these
+constraints real-time systems are catergorized into
+hard real-time and soft real-time. In hard real-time (HRT)
+constraints must always be satisfied whereas some violations are
+permitted in the soft real-time (SRT).
+To analyse this temporal correctness we use abstractions of real-time
+activity called as task models. One particularly well-studied
+abstraction is the sporadic task model where in triggering a task
+through events such as interrupts releases a sequential job that is
+responsible for the triggering event. Each job has a deadline
+associated with it by which it should complete.
+The response time of a job is defined as the difference between its
+finishing time and its arrival time. The worst-case response time (WCRT)
+of a real-time task is defined as the upper bound on the response
+times of all the jobs of corresponding task. Furthermore we define a task's
+utilization as the fraction of a processor's
+capacity that must be reserved for it. Similarly, the total
+utilization of a task set is simply the sum of all utilizations of
+all tasks in the set.
+
+\subsection{Real Time Scheduling}
+The component of the real-time operating system (RTOS) that is
+responsible for determining the job to be run on the processor at any
+instant is called a scheduler.
+The scheduler does this by assigning priorities to all jobs in the
+ready queue by virtue of a scheduling policy or a scheduling
+algorithm. The primary motive of a scheduling algorithm is
+to order tasks such that all of the tasks meet their temporal
+constraints. Scheduling algorithms are broadly classified into static
+and dynamic scheduling algorithms. The most relevant scheduling
+algorithms are fixed-priority
+(FP) scheduling and and earliest-deadline-first (EDF) scheduling.
+
+\subsection{Schedulability}
+A task set is said to be schedulable by a scheduling algorithm if all
+of the tasks meet their temporal constraints. A schedulability test
+is a test checking whether a task set is
+schedulable with a scheduling algorithm. There are usually two types
+of schedulability tests:
+\begin{itemize}
+  \item Utilization-based tests
+  \item Time demand analysis (TDA) or response time analysis (RTA)
+\end{itemize}
+In this study, we restrict ourselves to only response time analysis,
+and from here on by schedulability test for a task set, we mean
+response time analysis for the task set.
+
+\subsection{ROCQ}
+ROCQ (or COQ) is an interactive theorem prover or proof assistant,
+build to help with writing mathematical proofs and formal
+specifications. The specification language of ROCQ called
+\textit{Gallina} is based on a formal language called \textit{Calculus of
+Inductive Constructions}. ROCQ has a well
+developed and maintained set of libraries and tools.
+
+TODO : Give brief introduction to COQ
+
+\subsection{PROSA}
+PROSA is a foundational project aimed at establishing a
+well-documented and easier too use library for
+formally verified schedulability analysis. Currently the PROSA
+repository contains a wide range of specifications
+and proofs, formally verified using ROCQ.
+
+TODO : Write about PROSA and its motivations
