@@ -1,0 +1,109 @@
+\coqlibrary{elf}{Library }{elf}
+
+\begin{coqdoccode}
+  \coqdocnoindent
+  \coqdockw{Require} \coqdockw{Export} \coqdocvar{prosa.util.int}.\coqdoceol
+  \coqdocnoindent
+  \coqdockw{Require} \coqdockw{Export}
+  \coqdocvar{prosa.model.priority.classes}.\coqdoceol
+  \coqdocnoindent
+  \coqdockw{Require} \coqdockw{Export}
+  \coqdocvar{prosa.model.priority.gel}.\coqdoceol
+  \coqdocemptyline
+\end{coqdoccode}
+\section{ELF Priority Policy}
+
+We define the class of ``EDF-Like-within-Fixed-priority (ELF)'' scheduling
+policies. ELF scheduling is a (large) subset of the class of JLFP scheduling
+policies that can be structurally viewed as a combination of the fixed-priority
+and GEL scheduling policies. In ELF scheduling, we take an FP policy as an
+argument, and each task has a constant ``priority-point offset''. Each job's
+(absolute) ``priority point'' is given by its arrival time plus its task's
+priority-point offset.
+
+Given two jobs, their relative priority order is first determined by the fixed-
+priority policy, i.e., the priority order of their respective tasks. However,
+if their tasks have equal fixed priority, then it is determined by the jobs'
+priority points (GEL), with the interpretation that an earlier priority
+point implies higher priority. It can be viewed as an FP Policy with the GEL
+scheduling policy employed to resolve ties.
+
+The FP policy is a particular case of ELF if all the tasks are assigned distinct
+priorities. GEL (and hence, FIFO and EDF) are special cases of ELF if all tasks
+have equal priority according to the FP policy.
+
+In order to define the policy, we introduce the required context.
+\begin{coqdoccode}
+  \coqdocnoindent
+  \coqdockw{Section} \coqdocvar{ELF}.\coqdoceol
+  \coqdocemptyline
+\end{coqdoccode}
+Consider any type of tasks with relative priority points...
+\begin{coqdoccode}
+  \coqdocindent{1.00em}
+  \coqdockw{Context} \{\coqdocvar{Task} : \coqdocvar{TaskType}\}
+  `\{\coqdocvar{PriorityPoint} \coqdocvar{Task}\}.\coqdoceol
+  \coqdocemptyline
+\end{coqdoccode}
+...and jobs of these tasks.
+\begin{coqdoccode}
+  \coqdocindent{1.00em}
+  \coqdockw{Context} \{\coqdocvar{Job} : \coqdocvar{JobType}\}
+  `\{\coqdocvar{JobArrival} \coqdocvar{Job}\} `\{\coqdocvar{JobTask}
+  \coqdocvar{Job} \coqdocvar{Task}\} .\coqdoceol
+\end{coqdoccode}
+We parameterize the ELF priority policy based on a fixed-priority policy.
+Job \coqdocvar{j1} is assigned a higher priority than job
+\coqdocvar{j2} if either the task
+associated with \coqdocvar{j1} has a strictly higher priority than the task
+associated with \coqdocvar{j2}, or if their tasks have equal priorities and the
+relative priority point of \coqdocvar{j1} is less than or equal to the relative
+priority point of \coqdocvar{j2}, similar to the GEL policy.
+
+NB: The \texttt{| 0} at the end of the next line is a priority hint for
+type-class resolution, meaning this type class should be picked with
+highest priority in ambiguous contexts.
+\begin{coqdoccode}
+  \coqdocindent{1.00em}
+  \#[\coqdocvar{export}] \coqdockw{Instance} \coqdocvar{ELF}
+  (\coqdocvar{fp} : \coqdocvar{FP\_policy} \coqdocvar{Task}) :
+  \coqdocvar{JLFP\_policy} \coqdocvar{Job} \ensuremath{|} 0:=\coqdoceol
+  \coqdocindent{1.00em}
+  \{\coqdoceol
+    \coqdocindent{3.00em}
+    \coqdocvar{hep\_job} (\coqdocvar{j1} \coqdocvar{j2} :
+    \coqdocvar{Job}) :=\coqdoceol
+    \coqdocindent{4.00em}
+  \end{coqdoccode}
+  Recall the notion of a higher-priority job under the GEL policy as
+  \coqdocvar{gel\_hep\_job}.
+  \begin{coqdoccode}
+    \coqdocindent{4.00em}
+    \coqdockw{let} \coqdocvar{gel\_hep\_job} := @\coqdocvar{hep\_job}
+    \coqdocvar{\_} (\coqdocvar{GEL} \coqdocvar{Job} \coqdocvar{Task})
+    \coqdoctac{in}\coqdoceol
+    \coqdocindent{4.00em}
+  \end{coqdoccode}
+  Under the ELF policy, job \coqdocvar{j1} has higher-or-equal priority than job
+  \coqdocvar{j2} if (1) \coqdocvar{j1}'s task has higher priority
+  than \coqdocvar{j2}'s task...
+  \begin{coqdoccode}
+    \coqdocindent{5.00em}
+    \coqdocvar{hp\_task} (\coqdocvar{job\_task} \coqdocvar{j1})
+    (\coqdocvar{job\_task} \coqdocvar{j2})\coqdoceol
+    \coqdocindent{7.00em}
+  \end{coqdoccode}
+  ...or (2) if the two tasks have the same priority and \coqdocvar{j1} has
+  higher priority than \coqdocvar{j2} according to the GEL policy.
+  \begin{coqdoccode}
+    \coqdocindent{6.00em}
+    || (\coqdocvar{hep\_task} (\coqdocvar{job\_task} \coqdocvar{j1})
+      (\coqdocvar{job\_task} \coqdocvar{j2})\coqdoceol
+      \coqdocindent{7.50em}
+    \&\& \coqdocvar{gel\_hep\_job} \coqdocvar{j1} \coqdocvar{j2})\coqdoceol
+    \coqdocindent{1.00em}
+  \}.\coqdoceol
+  \coqdocemptyline
+  \coqdocnoindent
+  \coqdockw{End} \coqdocvar{ELF}.\coqdoceol
+\end{coqdoccode}

@@ -84,3 +84,105 @@
   pages={200-209},
   keywords={Delay;Real time systems;Operating systems;Timing;Multimedia systems;Throughput;Control systems;Processor scheduling;Linux;Quality of service},
   doi={10.1109/REAL.2003.1253267}}
+
+@software{Rocq,
+  title={The Rocq Prover},
+  url={https://rocq-prover.org}}
+
+@misc{Mathcomp,
+  title={Mathematical Components},
+  url="https://math-comp.github.io"}
+
+@misc{Prosa,
+  title={PROSA},
+  url="https://prosa.mpi-sws.org"}
+
+@techreport{Ssreflect,
+  title = {{A Small Scale Reflection Extension for the Coq system}},
+  author = {Gonthier, Georges and Mahboubi, Assia and Tassi, Enrico},
+  url = {https://inria.hal.science/inria-00258384},
+  type = {Research Report},
+  number = {RR-6455},
+  institution = {{Inria Saclay Ile de France}},
+  year = {2015},
+  pdf = {https://inria.hal.science/inria-00258384v16/file/main.pdf},
+  hal_id = {inria-00258384},
+  hal_version = {v16}}
+
+@INPROCEEDINGS{ProsaPaper,
+  author={Cerqueira, Felipe and Stutz, Felix and Brandenburg, Björn B.},
+  booktitle={2016 28th Euromicro Conference on Real-Time Systems (ECRTS)}, 
+  title={PROSA: A Case for Readable Mechanized Schedulability Analysis}, 
+  year={2016},
+  volume={},
+  number={},
+  pages={273-284},
+  keywords={Real-time systems;Jitter;Redundancy;Cognition;Open source software;Libraries;Complexity theory;Real-time;Schedulability Analysis;Verification},
+  doi={10.1109/ECRTS.2016.28}}
+
+@article{Reference8,
+    author = {Davis, Robert I. and Burns, Alan and Bril, Reinder J. and Lukkien, Johan J.},
+    title = {Controller Area Network (CAN) schedulability analysis: Refuted, revisited and revised},
+    year = {2007},
+    issue_date = {April     2007},
+    publisher = {Kluwer Academic Publishers},
+    address = {USA},
+    volume = {35},
+    number = {3},
+    issn = {0922-6443},
+    url = {https://doi.org/10.1007/s11241-007-9012-7},
+    doi = {10.1007/s11241-007-9012-7},
+    abstract = {Controller Area Network (CAN) is used extensively in automotive applications, with in excess of 400 million CAN enabled microcontrollers manufactured each year. In 1994 schedulability analysis was developed for CAN, showing how worst-case response times of CAN messages could be calculated and hence guarantees provided that message response times would not exceed their deadlines. This seminal research has been cited in over 200 subsequent papers and transferred to industry in the form of commercial CAN schedulability analysis tools. These tools have been used by a large number of major automotive manufacturers in the design of in-vehicle networks for a wide range of cars, millions of which have been manufactured during the last decade.This paper shows that the original schedulability analysis given for CAN messages is flawed. It may provide guarantees for messages that will in fact miss their deadlines in the worst-case. This paper provides revised analysis resolving the problems with the original approach. Further, it highlights that the priority assignment policy, previously claimed to be optimal for CAN, is not in fact optimal and cites a method of obtaining an optimal priority ordering that is applicable to CAN. The paper discusses the possible impact on commercial CAN systems designed and developed using flawed schedulability analysis and makes recommendations for the revision of CAN schedulability analysis tools.},
+    journal = {Real-Time Syst.},
+    month = apr,
+    pages = {239–272},
+    numpages = {34},
+    keywords = {Controller Area Network (CAN), Fixed priority scheduling, Non-pre-emptive scheduling, Priority assignment policies, Response time analysis, Schedulability analysis}}
+
+@INPROCEEDINGS{Reference9,
+  author={Nelissen, Geoffrey and Fonseca, José and Raravi, Gurulingesh and Nélis, Vincent},
+  booktitle={2015 27th Euromicro Conference on Real-Time Systems}, 
+  title={Timing Analysis of Fixed Priority Self-Suspending Sporadic Tasks}, 
+  year={2015},
+  volume={},
+  number={},
+  pages={80-89},
+  keywords={Time factors;Suspensions;Interference;Delays;Real-time systems;Optimization},
+  doi={10.1109/ECRTS.2015.15}}
+
+@article{Reference10,
+author = {Gujarati, Arpan and Cerqueira, Felipe and Brandenburg, Bj\"{o}rn B. and Nelissen, Geoffrey},
+title = {Correspondence article: a correction of the reduction-based schedulability analysis for APA scheduling},
+year = {2019},
+issue_date = {January   2019},
+publisher = {Kluwer Academic Publishers},
+address = {USA},
+volume = {55},
+number = {1},
+issn = {0922-6443},
+url = {https://doi.org/10.1007/s11241-018-9315-x},
+doi = {10.1007/s11241-018-9315-x},
+journal = {Real-Time Syst.},
+month = jan,
+pages = {136–143},
+numpages = {8}
+}
+
+@article{RefinedProsa,
+author = {Bedarkar, Kimaya and Elbeheiry, Laila and Sammler, Michael and G\"{a}her, Lennard and Brandenburg, Bj\"{o}rn and Dreyer, Derek and Garg, Deepak},
+title = {RefinedProsa: Connecting Response-Time Analysis with C Verification for Interrupt-Free Schedulers},
+year = {2025},
+issue_date = {June 2025},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {9},
+number = {PLDI},
+url = {https://doi.org/10.1145/3729249},
+doi = {10.1145/3729249},
+abstract = {There has been a recent upsurge of interest in formal, machine-checked verification of timing guarantees for C implementations of real-time system schedulers. However, prior work has only considered tick-based schedulers, which enjoy a clearly defined notion of time: the time "quantum". In this work, we present a new approach to real-time systems verification for interrupt-free schedulers, which are commonly used in deeply embedded and resource-constrained systems but which do not enjoy a natural notion of periodic time. Our approach builds on and connects two recently developed Rocq-based systems—RefinedC (for foundational C verification) and Prosa (for verified response-time analysis)—adapting the former to reason about timed traces and the latter to reason about overheads. We apply the resulting system, which we call RefinedProsa, to verify R\"{o}ssl, a simple yet representative, fixed-priority, non-preemptive, interrupt-free scheduler implemented in C.},
+journal = {Proc. ACM Program. Lang.},
+month = jun,
+articleno = {150},
+numpages = {25},
+keywords = {Iris, Real-time systems, Rocq, response-time analysis, verification}
+}

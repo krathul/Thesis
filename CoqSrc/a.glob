@@ -1,0 +1,8 @@
+DIGEST a49d788629d7e68e53d7a4d72d76e711
+Fa
+sec 8:8 <> A
+var 63:63 A a
+R67:69 Corelib.Init.Datatypes <> nat ind
+var 83:83 A b
+R87:89 Corelib.Init.Datatypes <> nat ind
+R97:97 a A <> sec

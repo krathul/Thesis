@@ -3,17 +3,14 @@
 \label{Chapter3}
 
 In this chapter we present our work in establishing a safe response
-time bound for ELF scheduling. In section \ref{aRSA} we revisit
+time bound for ELF scheduling. In section \cref{aRSA} we revisit
 Abstract RTA and layout the refinements we will require to obtain a
 concrete RTA for ELF scheduling policy. In further sections, we will
 describe these refinements.
 
-\section{ELF Scheduling}
-Heirarchical schedulers are an important class of schedulers that have been
-studied by the real-time systems community. Heirarchical schedulers
-are being increasingly used in various applications. ELF is a
-hierarchical scheduler that is defined in PROSA (formally
-defined in Section \ref{ELF-Definition}) that generalizes a wide
+\section{ELF Scheduling} \label{elf}
+ELF is a scheduling policy that we define in PROSA (formally
+defined in Section \cref{elf def}) that generalizes a wide
 range important \textit{JLFP} policies. It is this property that
 signifies that importance of having a safe
 response-time bound for ELF schedulers. The motivation for ELF comes
@@ -21,74 +18,78 @@ from existing works such as \textit{EDF within
 fixed-priorities} (\cite{Reference7}), \textit{Global EDF-Like}
 (\cite{Reference2}) and \textit{EDF-Like} (\cite{Reference6}). Though
 these policies try to generalize other important \textit{JLFP}
-policies, they are either not general enough or are just too
-abstract. (// Could be changed). \\
+policies, they are either not generic enough or are just too
+abstract. Our definition is simple and flexible enough to generalize
+most of the relevant scheduling policies. \\
 Before we formally define our ELF prioritization rules, we first
 define GEL scheduling policy as introduced in (\cite{Reference2}).
 
-\begin{definition}[GEL scheduling]
+\begin{definition}[GEL scheduling] \label{gel}
   Each task $\tau_i$ is associated with a constant priority point
-  $\chi_i$. We say, $J_{i, j} \succeq J_{i', j'}$ if $a_{i, j}
-  + \chi_i \geq a_{i', j'} + \chi_{i'}$.
+  $\chi_i$. We say, $J_{i, j} \succeq J_{k, l}$ if $a_{i, j}
+  + \chi_i \leq a_{k, l} + \chi_{k}$.
 \end{definition}
 
-\begin{definition}[ELF scheduling] \label{ELF-Definition}
+\begin{definition}[ELF scheduling] \label{elf def}
   Associate each task $\tau_i$ with some fixed priority $P_i$ and
   some constant priority point $\chi_i$. All jobs are first
   prioritized based on the fixed-priority assignment. If two jobs
   have the same fixed-priority, then the tie is broken based on the
   priority point as in GEL scheduling policy. We say $J_{i, j} \succeq
-  J_{i', j'}$ if $P_i > P_{i'} \vee (P_i = P_{i'} \wedge a_{i, j}
-  + \chi_i \geq a_{i', j'} + \chi_{i'})$.
+  J_{k, l}$ if $P_i > P_{k} \vee (P_i = P_{k} \wedge a_{i, j}
+  + \chi_i \leq a_{k, l} + \chi_{k})$.
 \end{definition}
 
-\section{Abstract RTA} \label{aRSA}
+The reduction of ELF-scheduling into FP-scheduling is trivial. To
+reduce ELF-scheduling into EDF-scheduling we assign to all tasks the
+same fixed-priority, say $P$, and put $\chi_i = D_i$, thus
+ELF-scheduling reduces into EDF-scheduling. In a similar fashion we
+can reduce ELF-scheduling into FIFO (First-in First-out) scheduling
+by assigning same fixed-priority to all tasks and putting $\chi_i = 0$.
+
+In further sections, by scheduling policy we mean \textit{ELF}
+scheduling and we denote it as $\mathcal{A}_{elf}$.
+
+\section{Abstract RTA} \label{elf rta}
 We have already established the required premised for aRSA in Chapter
-\ref{Chapter2}. In this section we layout the requirements for proving a safe
+\cref{aRSA}. In this section we layout the requirements for proving a safe
 response-time bound for ELF schedulers. We follow a similar approach
 to the one followed in (\cite{Reference5}) for proving an RTA for FIFO
-scheduler using PROSA. From \ref{Abstract RTA}, the most integral
-part of proving an RTA using PROSA is to carefully define the three
-functions $I_{\sigma}$, $W_{\sigma}$, and $IBF$ such that the
-Hypotheses \ref{Hypothesis1} \ref{Hypothesis2} \ref{Hypothesis3}
-can be proven.
+scheduler using PROSA. From \cref{aRSA}, the most integral
+part of proving an RTA using PROSA for restricted-supply processor is
+carefully defining the three
+functions $I_{\sigma}^{sup}$, $W_{\sigma}^{sup}$, and $IIBF^{other}$ such that
+\cref{hyp7,hyp0,hyp9} can be proven.
 The next step is to obtain a sparse search space of all the offsets of
 the job to be analysed. As already explained, this is integral to
 having an RTA with any practical significance. Having all of these,
-the response time bound immediately follows.
-
-\section{Prior Work on ELF RTA}
-The PROSA repository of formal proofs already contains an RTA for
-ELF, but this response-time analysis is for the case of ideal processors.
-// TODO : Write more here
+the response-time bound immediately follows.
 
 \section{Response Time Analysis}
+With the requirements for the concrete RTA listed, we can proceed to
+our analysis. Consider a schedule $\sigma$ that respects
+$\mathcal{A}_{elf}$ at preemption time. Also, consider that we have a
+\textit{supply-bound function} that satisfies \cref{hyp8}. Our goal
+is to provide a response-time bound for a task $\tau_k$ in our task
+set.
+To this end, we proceed with instantiations for aRSA.
 
-\subsection{Interference and Interfering Workload}
+\subsection{Interference and Interfering Workload} \label{elf IW}
 In this section we define the two primary functions; Interference
 ($I_{\sigma}$) and Interfering Worload ($W_{\sigma}$). When defining
 we take into account that our instantiation of $I_{\sigma}$ should
 satisfy abstract work conservation. Since the system model and task
-model remains the same, we can reuse the concrete definitions of
-$I_{\sigma}$ and $W_{\sigma}$ for JLFP policies from (\cite{Reference3}). \\
-\textbf{Interference.} We say at any instant t, $I_{\sigma}(J_{i, j},
+model remains the same, we can use a similar concrete definitions of
+$I_{\sigma}$ and $W_{\sigma}$ for JLFP policies from \cite{Reference3}. \\
+\textbf{Interference.} We say at any instant t, $I_{\sigma}^{sup}(J_{i, j},
 t)$ is true, or
 conceptually that the job $J_{i, j}$ incurs interference if
 \begin{enumerate}
-  \item The processor does not have enough supply to service any job.
-    We refer to such instances as \textit{blackout}.
   \item A \textit{higher-or-equal-priority} (HEP) job is receiving service.
   \item A lower-priority job is causing \textit{service inversion}.
 \end{enumerate}
 We can write each of these conditions as predicates, which we
 formally define as,
-
-\begin{definition}(Blackout)
-  Let $\phi_{black}$ denote the \textit{blackout} predicate, then
-  \begin{equation*}
-    \phi_{black}(t) \triangleq (\phi(t) = 0)
-  \end{equation*}
-\end{definition}
 
 \begin{definition}(HEP Interference)
   Let $I_{hep}$ denote whether a job $J_{i, j}$ is facing
@@ -97,7 +98,7 @@ formally define as,
   \begin{equation*}
     I_{hep}(J_{i, j}, t) \triangleq (\exists J_{i, j}^{hep},
     J_{i, j}^{hep} \neq J_{i, j}) \wedge
-    (\sigma(t) = J_{i, j}^{hep}) \wedge (\phi(t) > 0).
+    (\sigma(t) = J_{i, j}^{hep}) \wedge (\phi(t) > 0)
   \end{equation*}
 \end{definition}
 
@@ -113,114 +114,247 @@ formally define as,
 
 Note that all the three instances are mutually exclusive ie. none of
 the situation given above can occur simultaneously. This mutual
-exclusiveness for different conditions when $I_{\sigma}(J_{i,j}, t)$
+exclusiveness for different conditions when $I_{\sigma}^{sup}(J_{i,j}, t)$
 is true is a desirable feature that will help us in
 simplifying many proofs later on.
 
-Now we can write $I_{\sigma}$ as,
+Now we can write $I_{\sigma}^{sup}$ as,
 \begin{equation}
-  I_{\sigma}(J_{i, j}, t) \triangleq (\phi_{black}(t)) \vee I_{hep}(J_{i,
+  I_{\sigma}^{sup}(J_{i, j}, t) \triangleq I_{hep}(J_{i,
   j}, t) \vee I_{lp}(J_{i, j}, t)
 \end{equation}
 
-\textbf{Interfering Workload.}  We define $W_{\sigma}(J_{i,
-j}, t)$ in a manner so as to incorporate all the difference
+\textbf{Interfering Workload.}  We define $W_{\sigma}^{sup}(J_{i,
+j}, t)$ in a manner so as to incorporate all the different
 interference factors described above
 
 \begin{equation}
   \begin{split}
-    W_{\sigma}(J_{i, j}, t) &\triangleq \llbracket \phi_{black}(t) \rrbracket \\
-    &+ \sum{\{c_{i, j}^{hep} | (J_{i, j}^{hep}
-        \neq J_{i, j}) \wedge
-    (a_{i, j}^{hep} = t)\}} \\
+    W_{\sigma}^{sup}(J_{i, j}, t) &\triangleq \sum{\{c_{i, j}^{hep} |
+        (J_{i, j}^{hep}
+    \neq J_{i, j}) \wedge (a_{i, j}^{hep} = t)\}} \\
     &+ \llbracket I_{lp}(J_{i, j}, t) \rrbracket
   \end{split}
 \end{equation}
 
 Now, we move on to prove \textit{abstract work conservation} for our
-definition of $I_{\sigma}$ and $W_{\sigma}$.
+definition of $I_{\sigma}$ and $W_{\sigma}$. Note that $I_{\sigma} =
+I_{\sigma}^{black} \vee I_{\sigma}^{sup}$, and similarly $W_{\sigma}
+= W_{\sigma}^{black} + W_{\sigma}^{sup}$. We have already seen these
+definitions in \cref{aRSA}.
 
 \begin{lemma}
-  If $[t1, t2)$ is the busy-interval for $J_{i, j}$, then for any
+  If $[t1, t2)$ is the busy interval for $J_{i, j}$, then for any
   instant $t \in [t1, t2), \\ I_{\sigma}(J_{i, j}, t)
   \Longleftrightarrow \omega(t) \neq J_{i, j}$
 \end{lemma}
 \begin{proof}
-  It is trivial that $\phi_{black} \vee I_{hep}(J_{i, j}, t) \vee
+  It is trivial that $I_{\sigma}^{black} \vee I_{hep}(J_{i, j}, t) \vee
   I_{lp}(J_{i, j}, t)
-  \vdash (\omega(t) \neq J_{i, j})$, this is because
+  \vdash (\omega(t) \neq J_{i, j})$, where $\vdash$ represents that the
+  term on the left-hand side can syntactically dervied from the term
+  on the right-hand side. Intuitively, this is because
   at any instant if either one of the
-  interference factors, $\phi_{black}$, $I_{hep}$, and $I_{lp}$ is
-  true then the job under analysis does not receive service.
+  interference factors, $I_{\sigma}^{black}$, $I_{hep}$, and $I_{lp}$ is
+  true then the job under analysis does not receive service, and vice versa.
 \end{proof}
 
-Before we move on to proving that the length of the busy-interval is
-bounded, we degress to discuss about the existence of busy-interval.
+Before we move on to proving that the length of the busy interval is
+bounded, we degress to discuss about the existence of busy interval \cref{hyp0}.
 It is not always \textit{true} that any definition of $I_{\sigma}$ and
-$W_{\sigma}$ may have a busy-interval. In case of abstract
-RTA, we directly assume the existence of a busy-interval and proceed
-to \ref{Hypothesis1}, but in a concrete RTA it is key that we prove
-this existence to proceed further in our analysis.
+$W_{\sigma}$ may have a busy interval.
 
 \subsection{Busy Interval Existence}
+In case of abstract RTA, we directly assume the existence of a
+busy interval and proceed
+to \cref{hyp1}, but in a concrete RTA it is key that we prove
+this existence to proceed further in our analysis. To help in proving
+this, we first prove that, the
+cumulative interference never exceeds the cumulative interfering workload.
+
+\begin{lemma} \label{elf speculative exec}
+  Given a job $J_{i, j}$ and any instant t, $C_I(J_{i, j}, [0, t))
+  \leq C_W(J_{i, j}, [0, t))$.
+\end{lemma}
+\begin{proof}
+  We have already discussed that the interference factors in
+  $I_{\sigma}$ are mutually exclusive. So, at any instant only one of
+  the factors can be true.
+  Now, the result can be deduced trivially by doing a case analysis
+  on each of the factors and comparing it to the related term in $W_{\sigma}$.
+\end{proof}
+
+Next, we prove that there always exists a quiet time for a job.
+
+\begin{lemma}
+  Given A job $J_{i, j}$, $\exists t$ where $t$ is a quiet time of $J_{i, j}$.
+\end{lemma}
+
+\begin{lemma}
+  Given a job $J_{i, j}$, $\exists$ interval $[t1,
+  t2)$, such that the $[t1, t2)$ is busy interval for $J_{i, j}$
+\end{lemma}
 
 \subsection{Bounded Busy Intervals}
-The next step is to prove a bound on the length of the busy-interval.
-As already discussed in \ref{Abstract RTA}, PROSA's abstract RTA
-framework requires that the busy-interval is of finite length. Before
-moving on to proving a bound for the busy-interval length, we layout
+The next step is to prove a bound on the length of the busy interval.
+As already discussed in \cref{aRTA}, PROSA's abstract RTA
+framework requires that the busy interval is of finite length. Before
+moving on to proving a bound for the busy interval length, we layout
 some useful definitions.
 
 \begin{definition}[Blocking-Bound ($B_{i}$)]
-  For any job of task $\tau_i$ that arrives in its busy-interval, we
+  For any job of task $\tau_i$ that arrives in its busy interval, we
   define blocking-bound as the upper-bound
   on the interference incurred by the job due to lower-priority jobs.
 \end{definition}
 
 In case of ELF scheduling policy we will define blocking-bound as
-\begin{equation} \label{Blocking-Bound}
-  B_{i}(A) = max(\{NPS_l | \forall \tau_l : \exists J_{l, p}, J_{i, j}
+\begin{equation} \label{blockingbound}
+  B_{i}^{lp}(A) = max(\{NPS_l | \forall \tau_l : \exists J_{l, p}, J_{i, j}
   \succ J_{l, p}\})
 \end{equation}
 
-Note that, $B_i$ in (\ref{Blocking-Bound}) is defined as a function of
+Note that, $B_i^{lp}$ in \cref{blockingbound} is defined as a function of
 $A$ which is the arrival
-offset of any job of $\tau_i$. Now, we move on to proving a bound
-for busy-interval length.
+offset of any job of $\tau_i$.
+
+\begin{table}[h]
+  \label{blockingboundtable}
+  \centering
+  \begin{tabular}{l c l}
+    \hline
+    Preemption Model & $B_k$ & $RCT_k$\\
+    \hline
+    fully preemptive & $0$ & $C_k$ \\
+    fully non-preemptive & $max(\{C_l | \forall \tau_l: \exists
+    J_{lp}, J_{i, j} \succ J_{lp}\})$ & $\epsilon$ \\
+    floating non-preemptive & $max(\{NPS_l | \forall \tau_l: \exists
+    J_{lp}, J_{i, j} \succ J_{lp}\})$ & $C_k$ \\
+    \hline
+  \end{tabular}
+  \caption{Blocking-bound ($B_k$) and $RCT_k$ for various preemption models.}
+\end{table}
+
+\begin{definition}[Higher-or-equal-priority Workload Bound ($B_{i}^{hep}$)]
+  For any job of task $\tau_i$ that arrives in its busy interval with
+  an arrival offset $A$, we define
+  $B_i^{hep}(A, \Delta)$ as the upper-bound on the interference
+  incurred by the job
+  due to other higher-or-equal-priority jobs during the interval
+  $[t1, t1 + \Delta)$.
+\end{definition}
+
+In case of ELF scheduling, we can find $B_i^{hep}$ as follows. \\
+For this, consider any job $J_{k, j}$ of task $\tau_k$. Let $[t1,
+t2)$ be the busy interval of $J_{k, j}$ and $A$ be the arrival offset
+of the job. First we note that in
+case of ELF scheduling all jobs of tasks that have a higher
+fixed-priority, $P_i > P_k$ always
+causes interference. Next, some jobs of tasks that have
+priority same as our task under analysis $\tau_k$ can also cause
+interference. Let $\tau_ep$ be any task that has the same
+fixed-priority as $\tau_k$, $P_ep = P_k$. Any job of $\tau_ep$ can
+cause interference to $J_{k, j}$  if it arrived in the interval $[t1,
+t1 + A + \chi_k - \chi_{ep}]$. Thus, we define,
+
+\begin{equation}
+  \begin{split}
+    B_i^{hep}(\Delta) &= \sum{\{RBF_{hp}(\Delta) | \forall \tau_{hp} :
+    \tau_{hp} \neq \tau_i, \tau_{hp} \succ \tau_i \}} \\
+    &+ \sum{\{RBF_{ep}(A + \chi_i - \chi_{ep}) | \forall \tau_{ep} :
+        \tau_{ep} \neq
+    \tau_i, \tau_{ep} \succeq \tau_{i} \wedge \tau_{i} \succeq \tau_{ep}\}}
+  \end{split}
+\end{equation}
+
 \begin{lemma}
-  Let $L$ be a fixed point of the function given by, \\ $f(\Delta) = B_i +
-  \sum{\{RBF_{hp}(\Delta) | \forall \tau_{hp} : \tau_{hp} \neq
-      \tau_i, \tau_{hp} \succeq
-  \tau_i \}}$, then the length of busy-interval $[t1, t2)$ of $J_{i,
-  j}$, $|t2 - t1| < L$.
+  Given a job $J_{i, j}$, its busy interval $[t1,
+  t2)$ and the arrival offset $A$ of $J_{i, j}$. Let $L$ be the fixed
+  point of the function $f(\Delta) = B_i^{lp}(A) + B_i^{hep}(A, \Delta)
+  $ then the length
+  of the busy interval is bounded by $L$ ie. $|t2 - t1| \leq L$.
 \end{lemma}
+
+So, now we have bound on the length of the busy-interval in terms of
+the quantity $L$.
 
 \subsection{Bounding Interference}
 Next, we need to provide a concrete bound for the interference
-incurred by a job inside a busy-interval.
+incurred by a job inside a busy interval. As discussed we need to
+define $IIBF^{other}$.
+
+\begin{equation}
+  IIBF_i^{other}(A, \Delta) \triangleq B_i^{lp}(A) + B_i^{hep}(A, \Delta)
+\end{equation}
+
+\begin{lemma}
+  Given a job $J_{i, j}$, its busy interval $[t1,
+  t2)$ and the arrival offset $A$ of $J_{i, j}$. \\
+  $C_I^{sup}(J_{i, j}, [t1, t1 + \Delta)) \leq
+  IIBF_i(A, \Delta)$.
+\end{lemma}
 
 \subsection{Restricting Search Space}
 For our RTA to be useful, we require that we have a feasible search
-space. \\ \\
+space. We define the new search space $\mathbb{A}_i$ as follows,
+
+\begin{equation*}
+  \begin{split}
+    \mathbb{A}_i &= \{0\} \cup \\
+    & (\bigcup{\{A | (0 < A < L) \wedge (RBF_i(A - \epsilon) \neq
+    RBF_i(A))\})} \cup \\
+    & (\bigcup{\{A | (0 < A < L) \wedge (B_i^{lp}(A - \epsilon) \neq
+    B_i^{lp}(A))\})} \cup \\
+    & (\bigcup{\{A | (0 < A < L) \wedge \exists \Delta, (B_i^{hep}(A -
+    \epsilon, \Delta) \neq B_i^{hep}(A, \Delta))\}})
+  \end{split}
+\end{equation*}
+
+Our newly defined search space is much more compact and feasible than
+searching the entire busy-interval. \\
+
 Note that, we haven't yet specified any preemption model, this is
 because our definitions are already well capable of working with any
 preemption model. With this, we can now move to the final step. We
-let $\tau_k$ be the task under analysis, and $J_{k, j}$ be any job of
-$\tau_k$. Recall that our aim is to derive a response-time bound
+let $J_{k, j}$ be any job of $\tau_k$. Recall that our aim is to
+derive a response-time bound
 $R_k$ such that $r_{k, j} \leq R_k$ for any job $J_{k, j}$ of $\tau_k$.
 
 \subsection{Response Time Bound}
-Now, we state our response-time bound,
+We have proved all the required results for applying our abstract RTA
+framework. Now, we state our response-time bound,
+
 \begin{theorem}
   If there exists an $R_k$ such that, $\forall A \in
-  \mathcal{A}_k, \exists F$
-  \begin{align*}
-    F = B_k &+ (RBF_k(A + \epsilon) - (C_k - RCT_k)) \\
-    &+ \sum{\{RBF_{hp}(F) | \forall \tau_{hp} : \tau_{hp}
-    \neq \tau_k, \tau_{hp} \succeq \tau_k \}},
-  \end{align*}
-  $F \leq SBF(F)$ and $SBF(F) + (C_k - RCT_k) \leq SBF(A + R)$, then
-  $R_k$ is response-time bound for task $\tau_i$.
+  \mathbb{A}_k, \exists F$
+  \begin{equation*}
+    \begin{split}
+      SBF(F) = B_k^{lp}(A) &+ (RBF_k(A + \epsilon) - (C_k - RCT_k)) \\
+      &+ B_k^{hep}(A, F),
+    \end{split}
+  \end{equation*}
+  $SBF(F) + (C_k - RCT_k) \leq SBF(A + R)$, then
+  $R_k$ is response-time bound for task $\tau_k$.
 \end{theorem}
+
 We have thus established a sound response-time bound for any task
-under ELF scheduling policy.
+under ELF scheduling policy. Below, we show the response-time bound
+for each of the four preemption models in PROSA.
+
+\setlength{\tabcolsep}{12pt}
+\begin{table}[h]
+  \label{responsetimetable}
+  \centering
+  \begin{tabular}{l m{8cm}}
+    \hline
+    Preemption Model & $R_k$ \\
+    \hline
+    fully preemptive & $RBF_k(A + \epsilon) + B_k^{hep}(A, A + R_k)$ \\
+    fully non-preemptive & $B_k(A) + (RBF_k(A
+    + \epsilon) - (C_k - \epsilon)) + B_k^{hep}(A, A + R_k)$ \\
+    floating non-preemptive & $B_k(A) + RBF_k(A +
+    \epsilon) + B_k^{hep}(A, A + R_k)$ \\
+    \hline
+  \end{tabular}
+  \caption{Response-time bound ($R_k$) for various preemption models.}
+\end{table}

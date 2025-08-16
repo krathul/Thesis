@@ -1,0 +1,47 @@
+\chapter{Conclusion}
+\label{conclusion}
+
+\section{Summary and Results}
+In this thesis, we addressed the challenge of performing sound and
+formally verified response-time analysis for real-time systems
+scheduled under the ELF scheduling policy—a generic scheduling policy
+that we defined
+that subsumes most of the relevant \textit{JLFP} policies.
+
+By using formal methods, we
+significantly improved the
+correctness of the resulting guarantees. Our effort
+contributes to the growing body of work at the intersection of formal
+methods and real-time systems, and shows that this is indeed feasible
+especially in this point of time where we have a group developers
+\cite{Prosa} who
+have already done the heavy-lifting to provide a concrete foundation
+for pursuing further work in this field.
+
+The ELF scheduling policy's generality ensures that our results can
+be applied to a broad class of real-time scheduling policies.
+This work opens the door for further extensions, including support
+for more other task models, multiprocessor scheduling, and
+integration with other model checking tools \cite{RefinedProsa}.
+
+Overall, this thesis demonstrates the feasibility and importance of
+bringing formal verification techniques to real-time scheduling
+analysis and represents a step forward in the development of
+high-assurance real-time systems.
+
+\section{Future Work}
+While this thesis establishes a formally verified foundation for
+response-time analysis under the generic ELF scheduling policy,
+several promising avenues remain open for future exploration.
+
+One particularly important direction is the extension of this work to
+support self-suspending tasks—tasks that may voluntarily suspend
+their execution during runtime, often due to I/O operations,
+synchronization, or waiting for external events. Such behavior is
+common in real-world systems, especially in embedded and
+cyber-physical applications.
+
+Other directions for future work may include, integration with
+model-checking tools and the extension of the analysis to
+multiprocessor system. PROSA as of now
+does not support response-time analysis for multiprocessor systems.

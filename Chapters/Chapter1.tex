@@ -1,28 +1,70 @@
 \chapter{Introduction}\label{chapter1}
-Before we move on to more specifics, we briefly introduce some needed
+The use of real-time systems having been increasing widely, these
+systems play a critical
+role in domains where meeting timing constraints are
+essential — such as automotive-control systems, medical devices,
+industrial automation, and aerospace applications. In these systems,
+satisfying timing constraints are as important as
+the correctness of the computation. A missed deadline can lead
+to system failure, and other safety hazards.
+Consequently, ensuring that tasks meet their deadlines is not just
+desirable, but imperative.
+
+At the core of this requirement lies the concept of a safe response-time
+bound — a guarrantee that the task can complete within a specified time.
+This bound must account for worst-case scenarios, and yet provide
+tight enough bound to avoid underutilizing system resources. Therefore, the
+ability to compute and trust these bounds is foundational to the design and
+certification of real-time systems.
+
+However, based on the recent alarming number of erratas
+\cite{Reference8,Reference9,Reference10}, that popped
+up across the field we are
+convinced that traditional methods
+are prone to errors. Despite the works being peer-reviewedm the
+analyses contain
+non-trivial errors and have also influenced other results that use
+the original result
+as the base. In safety-critical environments, the cost of
+such errors can be catastrophic. This leads to the second central
+point of this thesis: the need for formally verified response-time
+bounds. Formal verification involves mathematically describing the
+behavior of the system
+and proving the correctness of the system based on these
+specifications. It involves software tools like proof assistants, and
+automatic theorem
+provers. The use of formal methods is
+comparatively very new in the field of real-time systems research,
+yet it is gaining momentum. Applying such rigorous methods to real-time
+scheduling ensures that the derived response-time bounds are not
+prone to errors. This level of assurance is
+becoming increasingly important as certification standards tighten
+and systems grow more and more complex.
+
+Before we move on to more details of our work, we briefly introduce some needed
 background.
 
 \section{Background}
 All of the topics discussed here will be covered in detail in
-\cref{Chapter2}.
+\cref{chapter2}.
 
 \subsection{Real Time System}
 The defining characteristics of a real-time system is that the task
 execution is subjected to temporal constraints. Based on these
 constraints real-time systems are catergorized into
-hard real-time and soft real-time. In hard real-time (HRT)
+hard real-time systems and soft real-time systems. In hard real-time systems (HRT)
 constraints must always be satisfied whereas some violations are
-permitted in the soft real-time (SRT).
+permitted in the soft real-time systems (SRT).
 To analyse this temporal correctness we use abstractions of real-time
 activity called as task models. One particularly well-studied
 abstraction is the sporadic task model where in triggering a task
 through events such as interrupts releases a sequential job that is
-responsible for the triggering event. Each job has a deadline
+responsible for the event. Each job has a deadline
 associated with it by which it should complete.
 The response time of a job is defined as the difference between its
 finishing time and its arrival time. The worst-case response time (WCRT)
 of a real-time task is defined as the upper bound on the response
-times of all the jobs of corresponding task. Furthermore we define a task's
+times of all jobs of the corresponding task. Furthermore we define a task's
 utilization as the fraction of a processor's
 capacity that must be reserved for it. Similarly, the total
 utilization of a task set is simply the sum of all utilizations of
@@ -39,7 +81,10 @@ to order tasks such that all of the tasks meet their temporal
 constraints. Scheduling algorithms are broadly classified into static
 and dynamic scheduling algorithms. The most relevant scheduling
 algorithms are fixed-priority
-(FP) scheduling and and earliest-deadline-first (EDF) scheduling.
+(FP) scheduling and and earliest-deadline-first (EDF) scheduling. For
+our analysis, we will be describing a new generalized scheduling policy called
+\textit{ELF} scheduling (\cref{elf}), that can be reduced to both FP and EDF
+scheduling policies.
 
 \subsection{Schedulability}
 A task set is said to be schedulable by a scheduling algorithm if all
@@ -49,27 +94,51 @@ schedulable with a scheduling algorithm. There are usually two types
 of schedulability tests:
 \begin{itemize}
   \item Utilization-based tests
-  \item Time demand analysis (TDA) or response time analysis (RTA)
+  \item Time demand analysis (TDA) or response-time analysis (RTA)
 \end{itemize}
-In this study, we restrict ourselves to only response time analysis,
+In this study, we restrict ourselves to only response-time analysis,
 and from here on by schedulability test for a task set, we mean
-response time analysis for the task set.
+response-time analysis for the task set.
 
 \subsection{ROCQ}
-ROCQ (or COQ) is an interactive theorem prover or proof assistant,
-build to help with writing mathematical proofs and formal
-specifications. The specification language of ROCQ called
-\textit{Gallina} is based on a formal language called \textit{Calculus of
-Inductive Constructions}. ROCQ has a well
-developed and maintained set of libraries and tools.
-
-TODO : Give brief introduction to COQ
+Rocq (previously known as Coq) \cite{Rocq} is an interactive theorem prover or
+proof assistant that can help with writing mathematical proofs and formal
+specifications. Rocq was originally named Coq and was developed at
+INRIA. It was renamed to Rocq in late 2024 following a long lasting
+proposal for name change. The specification language of Rocq called
+\textit{gallina} is based on a formal language called \textit{calculus of
+inductive constructions}. Rocq has a well
+developed and maintained set of libraries and tools. Mathematical
+components (or \textit{mathcomp} for short) \cite{Mathcomp} is such a
+library, that contains a large collection of formalized mathematical
+theories and is written with the help of \textit{SSReflect} language
+\cite{Ssreflect}. \textit{SSReflect} is an extension of Coq, that
+provides support for the \textit{small scale reflection} proof methodolgy.
+All of the proofs and definitions in our analysis are formally
+specified in Rocq and heavily relies on both \textit{mathcomp} and
+\textit{SSReflect}.
 
 \subsection{PROSA}
-PROSA is a foundational project aimed at establishing a
-well-documented and easier too use library for
-formally verified schedulability analysis. Currently the PROSA
+PROSA \cite{Prosa} is a project aimed at establishing a
+well-documented and easier to use library for
+formally verified schedulability analysis.
+The PROSA
+project emerged in response to recent errata found in established
+results within real-time systems analysis. aiming to provide
+mechanized and human-readable schedulability proofs that are
+accessible even to practitioners who may not be experts in formal methods.
+Currently the PROSA
 repository contains a wide range of specifications
-and proofs, formally verified using ROCQ.
+and proofs, formally verified using Rocq. Our analysis we will
+be based on the axiomatic model defined in PROSA \cite{ProsaPaper}.
+\\ \\
+With the necessary background established, we now proceed to our
+thesis statement.
 
-TODO : Write about PROSA and its motivations
+\subsection{Thesis Statement}
+We have seen that it is critical to have formally verified
+response-time guarrantees for scheduling policies. In this regard we
+present our work on formally verified response-time bound for a
+general class of schedulers which encapsulate most of the currently
+well-known scheduling policies. Thus the response-time guarrantee we
+provide in this work is valid for all of the scheduling policies.

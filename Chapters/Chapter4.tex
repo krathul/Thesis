@@ -1,0 +1,343 @@
+\chapter{Implementation in PROSA}
+\label{implementation}
+In this chapter we provide the implementation details of our work.
+The details related to the underlying PROSA library will not be
+discussed in this chapter.
+
+\section{Defining ELF scheduling policy}
+As discussed in \cref{uniprocessor scheduling}, in PROSA we define a
+scheduling policy as a binary relation.
+\textit{GEL} scheduling policy described in \cref{gel}, is already
+part of the PROSA library.
+We use this definition for defining \textit{ELF} scheduling policy.
+
+\setminted{linenos=true,frame=single,baselinestretch=1,fontsize=\small}
+\begin{minted}{coq}
+Require Export prosa.model.priority.gel.
+
+Section ELF.
+
+(* Assume that each task has a relative priority point. *)
+Context {Task : TaskType} `{PriorityPoint Task}.
+
+Context {Job : JobType} `{JobArrival Job} `{JobTask Job Task} .
+
+#[export] Instance ELF (fp : FP_policy Task) : JLFP_policy Job :=
+  {
+    hep_job (j1 j2 : Job) :=
+      let gel_hep_job := @hep_job _ (GEL Job Task) in
+        hp_task (job_task j1) (job_task j2)
+        || (hep_task (job_task j1) (job_task j2)
+        && gel_hep_job j1 j2)
+  }.
+
+End ELF.
+\end{minted}
+
+As visible in the code snippet above, in PROSA we define a scheduling policy by
+instantiating one of the three classes of scheduling policies
+(\textit{FP, JLFP, JLDP}).
+
+\section{RTA for ELF}
+Now, we start with the code for proving the response-time bound for
+ELF scheduling in PROSA.
+We proceed step by step and derive concrete instantiation for
+all abstract concepts in PROSA such that it captures the semantics of our
+scheduler. We follow the steps discussed \cref{elf rta}.
+
+We first instantiate $I_{\sigma}$ and $W_{\sigma}$. Notice that here
+we instantiatet $I_{\sigma}$ and $W_{\sigma}$ rather than the
+$I_{\sigma}^{sup}$ and $W_{\sigma}^{sup}$ discussed in \cref{elf rta}
+
+\subsection{Instantiating interference and interfering workload}
+
+The definition for $I_{\sigma}$ should capture all
+interferences incurred by a job as discussed in \cref{elf IW}.
+
+\begin{minted}{coq}
+#[local] Instance interference : Interference Job :=
+  {
+    interference (j : Job) (t : instant) :=
+      is_blackout sched t
+      || service_inversion arr_seq sched j t
+      || another_hep_job_interference arr_seq sched j t
+  }.
+\end{minted}
+
+Next, we define $W_{\sigma}$.
+
+\begin{minted}{coq}
+#[local] Instance interfering_workload : InterferingWorkload Job :=
+  {
+    interfering_workload (j : Job) (t : instant) :=
+      is_blackout sched t
+      + service_inversion arr_seq sched j t
+      + other_hep_jobs_interfering_workload arr_seq j t
+  }.
+\end{minted}
+
+\subsection{Abstract RTA}
+
+Next, we prove that the definition of $I_{\sigma}$ satisfies
+abstract work conservation \cref{hyp7}. Below, we show the proof of this
+result in PROSA. This is to introduce the proof methodologies and
+\textit{tactics} used in PROSA. From this point onward, we skip the
+proof for the sake of readability.
+
+\begin{minted}{coq}
+Section AbstractWorkConservation.
+
+Variable j : Job.
+
+Lemma not_interference_implies_scheduled :
+  ~~ interference j t -> receives_service_at sched j t.
+Proof.
+  rewrite !negb_or /another_hep_job_interference =>
+    /andP [/andP [HYP1 HYP2] /hasPn HYP3].
+  move: HYP1; rewrite /is_blackout negbK => SUP;
+    apply ideal_progress_inside_supplies => //.
+  move: HYP2; rewrite negb_and negbK => /orP [SERV | /hasPn SI].
+  { by apply service_at_implies_scheduled_at;
+      apply: served_at_and_receives_service_consistent => //. }
+  move: busy_implies_not_idle => [jo SCHED].
+  have RSERV : receives_service_at sched jo t
+    by apply ideal_progress_inside_supplies.
+  have INRSERV : jo \in served_jobs_at arr_seq sched t
+    by apply receives_service_and_served_at_consistent.
+  move: (HYP3 _ INRSERV); rewrite negb_and => /orP [LP | EQ];
+    last first.
+  - by move: EQ; rewrite negbK => /eqP EQ; subst jo.
+  - by move: (SI _ INRSERV); rewrite LP.
+Qed.
+\end{minted}
+
+And conversely,
+
+\begin{minted}{coq}
+Lemma scheduled_implies_no_interference :
+  receives_service_at sched j t -> ~~ interference j t.
+Proof.
+  move=> RSERV. apply/negP => /orP [/orP[BL|PINV] | INT].
+  - by apply/negP;
+      first apply: no_blackout_when_service_received.
+  - by apply/negP;
+      first apply: receives_service_implies_no_service_inversion.
+  - move: INT; rewrite_neg @no_ahep_interference_when_served.
+    by apply: receives_service_implies_has_supply.
+Qed.
+
+End AbstractWorkConservation.
+\end{minted}
+
+With the above two lemmas we have proved that $I_{\sigma}$
+satisfies abstract work conservation. These definitions and proofs
+are already part of the PROSA library and are generic enough to
+support any \textit{JLFP} policy (assuming that the jobs do not self-suspend).
+
+\subsection{Bounding Interference}
+Moving on, we define a bound on the total interference incurred by a job.
+
+\begin{minted}{coq}
+Section IBF.
+
+Variable tsk : Task.
+
+Let intra_IBF (A F : duration) :=
+    task_rbf (A + 1) - task_cost tsk
+    + (blocking_bound ts tsk A
+    + bound_on_athep_workload ts tsk A F).
+
+Lemma instantiated_task_intra_interference_is_bounded :
+  task_intra_interference_is_bounded_by
+    arr_seq sched tsk task_intra_IBF.
+Proof.
+  ...
+Qed.
+
+End IBF.
+\end{minted}
+
+\subsection{Busy Interval}
+We first we prove the existence of busy interval. Note that in here
+we don't necessarily provide any bound on the length, so the busy
+interval might have any arbitrary length.
+
+\begin{minted}{coq}
+Section BusyIntervalExistence.
+
+Variable j : Job.
+
+Lemma busy_interval_prefix_exists :
+  exists t1,
+    t1 <= job_arrival j
+    /\ busy_interval_prefix arr_seq sched j t1 (job_arrival j).+1.
+Proof.
+  ...
+Qed.
+
+End BusyIntervalExistence.
+\end{minted}
+
+Next, we move on to prove that busy interval is bounded. For this
+we first prove that the cumulative interference never exceeds
+cumulative interfering workload. In PROSA, we call the possibility of
+cumulative interference exceeding cumulative interfering workload
+\textit{speculative execution}. So, essentially we prove here that
+for our instantiation of $I_{\sigma}$ and $W_{\sigma}$ there can be
+no speculative execution.
+
+\begin{minted}{coq}
+Section NoSpeculativeExecution.
+
+Lemma instantiated_i_and_w_no_speculative_execution :
+  no_speculative_execution.
+Proof.
+  ...
+Qed.
+
+End NoSpeculativeExecution.
+\end{minted}
+
+Using this, we can prove the required result that the busy interval
+is bounded. All of the code snippets shown above are already part of
+the PROSA library and are generic enough to work with any
+\textit{JLFP} scheduling policy.
+
+\begin{minted}{coq}
+Section BoundedBusyInterval.
+
+Variable L : duration.
+Hypothesis H_L_positive : 0 < L.
+
+Hypothesis H_fixed_point:
+  forall (A : duration),
+    blocking_bound ts tsk A +
+    total_hep_request_bound_function_FP ts tsk L
+    <= SBF L.
+
+Lemma busy_intervals_are_bounded_rs_elf :
+  busy_intervals_are_bounded_by arr_seq sched tsk L.
+Proof.
+  ...
+Qed.
+
+End BoundedBusyInterval.
+\end{minted}
+
+Now, we have proved that the length of the busy interval of a job
+under consideration is indeed bounded. Now, we are ready to prove our
+response-time bound theorem, but before that we again try to refine
+our search space.
+
+\subsection{Restricting Search Space}
+
+\begin{minted}{coq}
+Section SearchSpace.
+
+Variable tsk : Task.
+
+(* Let L be bound on busy interval length. *)
+Variable L : duration.
+
+(* Include A such that [rbf A |$\neq$| rbf (A + 1)]. *)
+Let task_rbf_changes_at (A : duration) :=
+  task_rbf A != task_rbf (A + 1).
+
+(* Include all A such that ... *)
+Let bound_on_ep_task_workload_changes_at (A : duration) :=
+  let new_hep_job_released_by tsko :=
+    (ep_task tsk tsko) && (tsko != tsk)
+    && (ep_task_interfering_interval_length tsk tsko (A - 1)
+       != ep_task_interfering_interval_length tsk tsko A)
+  in has new_hep_job_released_by ts.
+
+(** Include A where blocking bound changes in value. *)
+Let blocking_bound_changes_at (A : duration) :=
+  blocking_bound ts tsk (A - 1) != blocking_bound ts tsk A.
+
+(* Final search space. *)
+Definition is_in_search_space (A : duration) :=
+  (A < L) && (blocking_bound_changes_at A
+              || task_rbf_changes_at A
+              || bound_on_ep_task_workload_changes_at A).
+
+(* IBF *)
+Let intra_IBF (A F : duration) :=
+  task_rbf (A + 1) - task_cost tsk
+  + (blocking_bound ts tsk A
+  + bound_on_athep_workload ts tsk A F).
+
+Lemma search_space_sub :
+  forall A,
+    abstract.search_space.is_in_search_space L intra_IBF A ->
+    is_in_search_space A.
+Proof.
+  ...
+Qed.
+
+End SearchSpace.
+\end{minted}
+
+\section{Response-Time Bound}
+We can now finally prove the required response-time bound. Here we
+only show the response-time bound for \textit{limited-preemptive
+preemption model} as it is the most general case. But response-time
+bounds for each of the preemption models can very well be proved
+in the same manner.
+
+\begin{minted}{coq}
+Section RTA.
+
+#[local] Existing Instance limited_preemptive_job_model.
+
+(* Assume that the schedule respects the ELF policy. *)
+Hypothesis H_respects_policy :
+respects_JLFP_policy_at_preemption_point arr_seq sched (ELF FP).
+
+(* Let tsk be the task under analysis. *)
+Variable tsk : Task.
+
+(* Let L be a bound on the busy interval length ... *)
+Variable L : duration.
+(* ... and let L be the fixed point of ... *)
+Hypothesis H_fixed_point:
+forall (A : duration),
+  blocking_bound ts tsk A
+  + total_hep_request_bound_function_FP ts tsk L
+  <= SBF L.
+
+(* Response-Time Bound *)
+
+Definition rta_recurrence_solution R :=
+  forall (A : duration),
+    is_in_search_space ts tsk L A ->
+    exists (F : duration),
+      A <= F <= A + R
+      /\ blocking_bound ts tsk A
+       + (task_request_bound_function tsk (A + 1)
+         - (task_last_nonpr_segment tsk - 1))
+       + bound_on_athep_workload ts tsk A F
+       <= SBF F
+      /\ SBF F + (task_last_nonpr_segment tsk - 1)
+         <= SBF (A + R).
+
+(* Proving response-time bound *)
+Theorem uniprocessor_response_time_bound_limited_elf :
+  forall (R : duration),
+    rta_recurrence_solution R ->
+    task_response_time_bound arr_seq sched tsk R.
+Proof.
+  ...
+Qed.
+
+End RTA
+\end{minted}
+
+Thus in less-than $1000$ lines of code, we have established a sound
+proof for the response-time bound for \textit{ELF} scheduling in case
+of Liu and Layland task model. A more comprehensive version of the
+above code can be found at
+\href{https://prosa.mpi-sws.org/branches/master/pretty/prosa.results.rs.elf.limited_preemptive.html}{ELF-PROSA}.
+Through this we emphasise our point that formally verified
+response-time bounds are not only possible but also feasible, and
+PROSA is a step in the right direction.

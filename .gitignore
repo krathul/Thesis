@@ -4,3 +4,8 @@ main.*
 .DS_Store
 !main.tex
 main-blx.bib
+_minted/
+coqdoc.css
+coqdoc.sty
+index.html
+missfont.log

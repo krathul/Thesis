@@ -1,0 +1,37 @@
+\chapter{PROSA model}
+
+Before moving on to the implementation details of our work, we
+provide a brief introduction to PROSA's model.
+
+We define the basic building blocks of our analysis such as the
+notion of job and task using an \textit{eqtype} which are opaque
+types on which we can argue about equality.
+
+\begin{minted}{coq}
+    Definition JobType := eqType.
+
+    Definition TaskType := eqType.
+
+    Definition instant := N.
+    Definition duration := N.
+    Definition work := N.
+
+\end{minted}
+
+We define processor using the language construct of a \textit{Type
+Class}, which are equivalent in
+notion to java interfaces.
+
+\begin{minted}{coq}
+ Class ProcessorState (Job : JobType) :=
+    {   State : Type;
+        Core : finType;
+        scheduled_on : Job -> State -> Core -> bool;
+        supply_on : State -> Core -> work;
+        service_on : Job -> State -> Core -> work; }
+
+\end{minted}
+
+A scheduling algorithm is essentially a total order on the set of
+jobs. In PROSA, we define a type class $JLFP\_Policy$ that
+encapsulates a relation $hep\_job$ which is a total order on the set of jobs.

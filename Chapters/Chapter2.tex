@@ -1,18 +1,20 @@
 \chapter{Background and Prior Work}
-
-\label{Chapter2}
-
+\label{chapter2}
 Our analysis and results builds upon a lot of prior work. In this section we
 describe the underlying framework and model related to our analysis.
 
-\section{Real Time System Model} \label{System Model}
+\section{Real Time system model} \label{system model}
 Our system model consists of a unit-speed uniprocessor and we assume a discrete
 time model where the smallest quantity $\epsilon \triangleq 1$ represents an
 indivisible unit of time (e.g., a processor cycle). Our system
 workload consists of a set of $n$ sporadic real-time tasks $\tau = \{\tau_1, .
 . . , \tau_n \}$. Each task $\tau_i$ can be activated repeatedly.
-When $\tau_i$ is activated, a corresponding job is released. We
-denote the $j^{th}$ job of $\tau_i$ as $J_{i,j}$
+When $\tau_i$ is activated, a corresponding job is released. In case
+of sporadic tasks, the jobs released by a task respect a minimum
+inter-arrival time. Sporadic tasks are a generalization of periodic
+tasks where jobs are released by a task at every period multiple. An
+equivalent notion of tasks is a \textit{process} in most operating systems. \\
+We denote the $j^{th}$ job of $\tau_i$ as $J_{i,j}$.
 A job is the execution entity that can be scheduled on the processor.
 Since we are considering a unit-speed processor, at any instant a
 serviced job can receive one unit of service. Unlike the \textit{ideal}
@@ -39,7 +41,8 @@ Note that in case of an \textit{ideal} processor this is always
 To this end, we also point out that at any instant the
 \textit{supply} must be \textit{greater-than 0} for the scheduled job
 to receive service.
-\subsection{Tasks} \label{Task Model}
+
+\subsection{Tasks} \label{task model}
 A task model is an abstraction of real-time activity, one
 particularly interesting task model that has been widely adopted and
 studied is the sporadic task model (\cite{Reference1}) without
@@ -66,19 +69,22 @@ of the same task execute in order of their arrival, we refer to this
 as \textit{sequential task model}. In all of our analysis we will be
 assuming a sequential task model.
 
-\subsection{Jobs} \label{Job Model}
+\subsection{Jobs} \label{job model}
 Whenever a task is activated, a corresponding job is released. We let $J_{i,j}$
 denote the $j$-th job (or activation) of task $\tau_i$. Each job $J_{i,j}$ has
 a release (or activation) time $a_{i,j}$, absolute deadline $d_{i,j} = a_{i,j}
 + D_i$, and execution time $c_{i,j}$ , where $0 \leq c_{i,j} \leq C_i$. To
 finish, $J_{i,j}$ must receive exactly $c_{i,j}$ units of service from the
-scheduler. We denote $J_{i,j}$’s completion (or finish) time as $f_{i,j}$ . A
+scheduler. We denote by $serv_{\sigma}(J_{i, j}, [t1, t2))$ as the
+total received by $J_{i, j}$ in an interval $[t1, t2)$. Next, we denote
+$J_{i,j}$’s completion
+(or finish) time as $f_{i,j}$ . A
 job’s cost may be zero, in which case it is trivially finished immediately upon
 release. A job is pending at time $t$ if it is released and not yet completed
 (i.e., if $a_{i,j} \leq t < f_{i,j}$ ). A job’s response time $r_{i,j}$ is
 given by $ri,j \triangleq f_{i,j} - a_{i,j}$. The goal of a response-time
 analysis of task $\tau_i$ is to establish an upper bound $R_i$ such that
-$r_{i,j} \leq R_i$ for any job $J_{i,j}$ of $\tau_i$ . Note that such an upper
+$r_{i,j} \leq R_i$ for any job $J_{i,j}$ of $\tau_i$. Note that such an upper
 bound need not be exact, nor does it necessarily exist.
 
 Additionally, we define a predicate $\sigma_{ready}(J_{i, j}, t)$,
@@ -88,9 +94,9 @@ if a job $J_{i, j}$ is \textit{ready} at $t$. This corresponds to the
 whether the job can be scheduled. In a Liu-Layland task model without
 self-suspensions, a job is simply ready if its not completed.
 
-\subsection{Uniprocessor Real Time Scheduling} \label{Scheduling}
+\subsection{Uniprocessor Real Time Scheduling} \label{uniprocessor scheduling}
 Going forward, we let $\mathbb{T}$ denote the time domain ($\mathbb{T} =
-\mathbb{N}$) and
+\mathbb{N}$), $\mathbb{B}$ as the boolean domain and
 $\mathbb{J} = \{J_{i,j}\}_{\forall i,j}$ the set of all jobs.
 We can define a schedule as a function $\sigma : \mathbb{T} \rightarrow
 {\perp} \cup \mathbb{J}$ that maps each point in time $t$ to the job (if any)
@@ -101,7 +107,9 @@ We say a schedule is \textit{work-conserving} when a
 ready job is always scheduled ie. the processor is never idle when a
 ready job exists. In all of our analysis we inherently assume that
 our scheduler is work-conserving unless stated otherwise.
-\par A scheduling policy determines how the schedule is constructed. We let
+\par A scheduling policy determines how the schedule is constructed.
+Mathematically, we can define scheduling policy as a total order on
+$\mathbb{J}$ given by the binary relation $\succeq$. We let
 $J_k \succeq J_i$ denote that $J_k$ has a priority that is higher
 than or equal to $J_i$ ’s priority, and let $J_k \succ J_i$ denote
 that $J_k$ has priority strictly higher than $J_i$. Further we denote
@@ -109,7 +117,7 @@ $J_{i, j}^{hep}$ for any job that has a higher-or-equal priority than
 $J_{i, j}$, $J_{i, j}^{lp}$ for any job that has a lower-priority
 than $J_{i, j}$ and finally $J_{i, j}^{hp}$ for any job that has a
 \textit{strictly} higher-priority than $J_{i, j}$. Furthermore as
-already stated briefly in Section \ref{System Model}, a job receives
+already stated briefly in \cref{system model}, a job receives
 service only if $\phi > 0$, we can distinguish the notion of
 receiving service at $t$ and being scheduled at $t$ using the
 function $\omega : \mathbb{T} \rightarrow {\perp} \cup \mathbb{J}$
@@ -118,8 +126,9 @@ else to $\perp$. This is a very important notion that will be
 useful when extending the abstract RTA from \textit{ideal} processors
 to \textit{non-ideal} ones.
 
-\subsection{Scheduling Algorithm} \label{Scheduling Policies}
-A scheduling algorithm assigns a priority for each job in the ready
+\subsection{Scheduling Algorithm} \label{scheduling policies}
+A scheduling algorithm denoted by $\mathcal{A}$, assigns a priority
+for each job in the ready
 queue. Based on the prioritization rules, schedulers can be broadly
 classified into static and dynamic schedulers. As the name would
 suggest in static scheduling the priority assigned to a job time
@@ -131,36 +140,37 @@ In \textit{fixed-priority} (FP) schedulers, a fixed priority is
 assigned to each task, and the priorities among all jobs of the same
 task remains the same. A seminal algorithm for assigning
 fixed-priority is \textit{Rate Monotonic} (RM) algorithm, introduced
-by (\cite{Reference1}). In RM scheduling, tasks are assigned
+in \cite{Reference1}. In RM scheduling, tasks are assigned
 priorities based on the maximum number of activations of the task, or
 we can write it as $J_{i, j} \succeq J_{k, l} \Longleftrightarrow T_i \leq T_j$.
 
 In \textit{job-level fixed-priority} (JLFP) scheduler,
 fixed-priorities are assigned to jobs. Fixed priority schedulers are
 a class of \textit{JLFP} schedulers. Most important \textit{JLFP}
-schedulers include the \textit{first-in first-out}(FIFO) scheduler,
-and the \textit{earliest-deadline-first}(EDF) scheduler. In
+schedulers include the \textit{first-in first-out} (FIFO) scheduler,
+and the \textit{earliest-deadline-first} (EDF) scheduler. In
 \textit{FIFO}, jobs are assigned priorities based on their time of
 arrival. Formally we can write $J_{i, j} \succeq J_{k, l}
 \Longleftrightarrow a_{i, j} \leq a_{k, l}$. In \textit{EDF}
 scheduling, job are prioritized based on their deadlines, ie $J_{i,
 j} \succeq J_{k, l} \Longleftrightarrow a_{i, j} + D_{i, j} \leq
-a_{k, l} + D_{k, l}$. Apart from these two, there also exists
-hierarchical schedulers which
-are a general class of schedulers that contain most of the relevant
-\textit{JLFP} schedulers. Our analysis will be based on one such
-hierarchical scheduler which we will discuss in Chapter \ref{Chapter3}.
+a_{k, l} + D_{k, l}$. Our analysis will be based on scheduling policy
+that can be generalized to a large class of \textit{JLFP} schedulers.
+We will discuss this in \cref{Chapter3}.
 
 The most general class of schedulers are the \textit{job-level
 dynamic-priority} scheduler. Under a \textit{JLFP} scheduler the
 priority of a job can change with time. In case of
-uniprocessor-scheduling \textit{JLDP} schedulers offer minimum
+uniprocessor scheduling \textit{JLDP} schedulers offer minimum
 benefit to be considered important, however these are very important
 when considering multiprocessor scheduling, which we do not discuss
 about in this document.
 
 \section{PROSA and Response-Time Analysis}
-\subsection{Premption Model} \label{Preemption Model}
+In this section, we describe certain aspects of our model that are
+more of an implementation detail in PROSA.
+
+\subsection{Premption Model} \label{preemption model}
 In PROSA, we consider that a job $J_{i,j}$ is made up of a sequence
 of $q_{i,j}$ non-preemptive segments which we denote as $c_{i,j,k}$,
 and $q_{i, j} - 1$
@@ -180,26 +190,61 @@ task $\tau_i$ ’s run-to-completion bound is a constant $RCT_i$ such that
 $rct_{i,j} \leq RCT_i$ for each $J_{i,j}$ . That is, once a job of task
 $\tau_i$ has received at least $RCT_i$ units of service, it is guaranteed to
 have reached its last non-preemptive segment and thus to complete without
-further preemptions.
-\par Based on these definitions we define various preemption models
+further preemptions. Based on these notions, we define the preemption
+function $\psi : \mathbb{J} \times \mathbb{N} \rightarrow
+\mathbb{B}$, that indicates if a job can be preempted after receiving
+some amount of service. Essentially preemption models are just an
+abstraction that we can use to capture the different scenarios in
+real-world application, for eg. where a job might be dependent on
+another job. Preemption models provide us with enough flexibility to
+argue about these scenarios.
+\par We define various preemption models based on the above definitions,
 namely, fully preemptive, fully non-preemptive, floating
-non-preemptive, limited-preemptive.
+non-preemptive, and limited-preemptive. In a fully preemptive model, a
+job can be preempted at any instant, whereas a scheduled job cannot
+be preempted until it is completed in the case of non-preemptive
+model. In case of floating non-preemptive model, a job exhibit
+non-preemptive regions at unpredictables points. Thus $RCT_i = C_i$
+is the only safe threshold in case of floating non-preemptive.
+limited-preemptive model is the most general preemption model that
+can be reduced to all other preemtion models. In limited-preemptive
+model a job can be preempted only at certain predefined points.
 
 \begin{table}[h]
-  \label{PreemptionModelTable}
+  \label{preemptionmodeltable}
   \centering
   \begin{tabular}{l c c}
     \hline
     Preemption Model & $NPS_i$ & $RCT_i$ \\
     \hline
-    Fully Preemptive & $\epsilon$ & $C_i$ \\
-    Fully non-preemptive & $C_i$ & $\epsilon$ \\
+    fully preemptive & $\epsilon$ & $C_i$ \\
+    fully non-preemptive & $C_i$ & $\epsilon$ \\
+    floating non-preemptive & $C_i$ & - \\
+    limited preemptive & - & - \\
     \hline
   \end{tabular}
-  \caption{This table}
+  \caption{Preemption Models}
 \end{table}
 
-\subsection{Abstract RTA} \label{Abstract RTA}
+Further we call an instant \textit{preemption-time} if a scheduled
+job can be preempted at that instant. To this end, we say that a
+schedule $\sigma$ respects a scheduling policy if the scheduled job
+$J_{i, j}$ is preempted by a job $J_{k, l}$ such that $J_{k, l}
+\succeq J_{i, j}$. \\
+At times, there may be an instant where a lower-priority job is
+executing one of its non-preemptive segment while a higher-priority
+is ready. In real-time systems terminology we call such instances as
+\textit{priority inversion}. Priority inversion occurs when a
+lower-priority job cannot be preempted by a higher-priority job, this
+might occur when for eg. when the lower priority job is holding on to
+some resource that the higher-priority job requires. In fact priority
+inversion has been proved to be unvoidable in priority-based
+scheduling, and has been a wide area of research among the real-time
+systems community. Many algorithms have been proposed to mitigate
+priority inversion including priority inheritance protocol, and
+priority ceiling protocol (PCP).
+
+\subsection{Abstract RTA} \label{aRTA}
 aRTA is an abstract framework for formally verified RTAs available in
 PROSA. An abstract model is given by a 4-integer-tuple ($\tau_i$,
 $I_{\sigma}$, $W_{\sigma}$, $IBF_i$), where $\tau_i$ is the task
@@ -210,10 +255,10 @@ function} which further satisfy some assumptions. To obtain an RTA
 for some scheduler we instantiate the functions $I_{\sigma}$,
 $W_{\sigma}$, $IBF_i$ such that it captures the semantics of the
 concrete model and also meets the assumptions of aRTA. We also point
-out that the systems model used in the below analysis is the same as
-the one introduced in \ref{System Model} except that we use
+out that the system model used in the below analysis is the same as
+the one introduced in \cref{system model} except that we use
 \textit{ideal processor}. The task model and job model remain the
-same as in \ref{Task Model} \ref{Job Model}. Before we
+same as in \cref{task model,job model}. Before we
 formally define these assumptions, we layout some useful definitions
 related to aRTA.
 
@@ -235,9 +280,16 @@ related to aRTA.
 
 Further we can define cumulative interference ($C_I$) and cumulative
 interfering workload ($C_W$) for a job $J_{i, j}$
-in an interval $[t1, t2)$ as $C_{I}(J_{i,j}) \triangleq \sum{t_1
-\leq t < t_2}{I_{\sigma}(J_{i, j}, t)}$ and $C_{W}(J_{i,j}) \triangleq \sum{t_1
-\leq t < t_2}{W_{\sigma}(J_{i, j}, t)}$. \\
+in an interval $[t1, t2)$ as,
+\begin{equation*}
+  C_{I}(J_{i,j}, [t1, t2)) \triangleq \sum_{t_1
+  \leq t < t_2}{\llbracket I_{\sigma}(J_{i, j}, t) \rrbracket}
+\end{equation*}
+and
+\begin{equation*}
+  C_{W}(J_{i,j}, [t1, t2)) \triangleq \sum_{t_1
+  \leq t < t_2}{W_{\sigma}(J_{i, j}, t)}
+\end{equation*}
 
 Next we discuss a very important analysis technique known as the
 \textit{busy window principle}.
@@ -245,8 +297,8 @@ The notion of a \textit{busy window} has been used in response
 time analysis since its inception. The idea is to bound a task's
 worst-case response time by analyzing the interval during
 which the system remains busy executing interfering workload.
-Despite its significance there did exist any theoretical framework for busy
-window principle before PROSA. (\cite{Reference4}) had previously
+Despite its significance there did not exist any theoretical framework for busy
+window principle before PROSA. \cite{Reference4} had previously
 described the idea of a level-$i$ \textit{busy period} as an
 interval $[a, b]$, inside
 which job of priority $i$ or higher are continuously processed but
@@ -264,13 +316,13 @@ is not restricted to some priority-level.
   consumed fully.
 \end{definition}
 
-\begin{definition}(Abstract Busy Interval)
-  An interval $[t1, t2)$ is a busy-interval with respect to job $J_{i, j}$ if
+\begin{definition}(Busy Interval)
+  An interval $[t1, t2)$ is a busy interval with respect to job $J_{i, j}$ if
   $a_{i, j} \in [t1, t2) \wedge$ $t1$, $t2$ are quiet times $\wedge$
   no $t \in (t1, t2)$ is a quiet time.
 \end{definition}
 
-\begin{definition}(Interference Bound Function)
+\begin{definition}(Interference Bound Function) \label{ibf}
   The Interference bound function is a function given by $IBF_i :
   \mathbb{T} \times \mathbb{T} \rightarrow \mathbb{T}$. Given $J_{i,
   j}$'s busy window and the arrival offset $A$ of $J_{i,j}$,
@@ -283,25 +335,31 @@ is not restricted to some priority-level.
 
 Now that we have laid down the required definitions, we layout the
 central assumptions that any concrete
-instantiation needs to satisfy to establish a safe response time
+instantiation needs to satisfy to establish a safe response-time
 bound using aRTA.
 
-\begin{hypothesis}(Bounded Busy Interval) \label{Hypothesis1}
+\begin{hypothesis}(Busy Interval Existence) \label{hyp0}
+  Given a job $J_{i, j}$, $\exists$ interval $[t1,
+  t2)$, such that the $[t1, t2)$ is busy interval for $J_{i, j}$
+\end{hypothesis}
+
+\begin{hypothesis}(Bounded Busy Interval) \label{hyp1}
   Given a job $J_{i, j}$ and its busy interval $[t1,
-  t2), \exists$ some constant $L$ such that the length
+  t2)$, $\exists$ some constant $L$ such that the length
   of the busy interval is bounded by $L$ ie. $|t2 - t1| \leq L$.
 \end{hypothesis}
 Note that it need not be necessarily true that the busy interval is always
-bounded, for example, this can happen in case the processor is
-overloaded. But no response time analysis is possible in such a case.
+bounded or even exists, for example, this can happen in case the processor is
+overloaded. But no response-time analysis is possible in such a case.
+In our analysis we inherently assume that the processor is not overloaded.
 
-\begin{hypothesis}(Abstract Work Conservation) \label{Hypothesis2}
-  Given any $J_{i, j}$, its busy-interval $[t1, t2)$, $\forall t \in
+\begin{hypothesis}(Abstract Work Conservation) \label{hyp2}
+  Given any $J_{i, j}$, its busy interval $[t1, t2)$, $\forall t \in
   [t1, t2)$, $I_{\sigma}(J_{i, j}, t) \Longleftrightarrow \sigma(t)
-  \neq J_{k, j}$.
+  \neq J_{i, j}$.
 \end{hypothesis}
 
-\begin{hypothesis}(Bound on Interference) \label{Hypothesis3}
+\begin{hypothesis}(Bound on Interference) \label{hyp3}
   Given a job $J_{i, j}$ of any task $\tau_i$, any schedule $\sigma$,
   $J_{i, j}$'s busy interval $[t1, t2)$, the arrival offset $A$ of
   $J_{i,j}$, any duration $\Delta$ such that $[t1, t1 + \Delta)
@@ -311,87 +369,99 @@ overloaded. But no response time analysis is possible in such a case.
 \end{hypothesis}
 
 We have now established all the required premises to state our
-\textit{abstract response time bound}.
+\textit{abstract response-time bound}.
 Essentially the problem is to decide whether given some constant $R$,
 the inequality $f_{i, j} - a_{i, j} \leq R$ will hold for all job
 $J_{i, j}$ of task $\tau_i$, for any arbitrary arrival sequence and
 schedule $\sigma$ that is consistent with ($\tau_i$,
-$I_{\sigma}$, $W_{\sigma}$, $IBF_i$) and the hypotheses
-\ref{Hypothesis1} \ref{Hypothesis2} \ref{Hypothesis3}. \par
-To this end, consider a job $J_{i, j}$ that arrives after a duration
-$A$ from the start of the busy interval of the job $[t1, t2)$. Based
-on \ref{Job Model}, we can be sure that the job will complete once it
-receives $RCT_i$ amounts of service. By hypothesis \ref{Hypothesis2},
-we know that $I_{\sigma}$ is false, when $J_{i, j}$ receives
-service. Thus if we can find some $F \geq 0$ such that, $F = RCT_i +
-IBF_i(A, F)$, then we can conclude that by time $t_1 + F$, $J_{i, j}$
-has received
-enough service to start $C^{last}_{i, j}$ and can now run to
-completion (or has already been completed). Since $f_{i, j} \leq t_1
-+ F + (C_i - RCT_i)$, and by definition $A = a_{i, j} - t1$, we have
-$r_{i, j} \leq F + (C_i - RCT_i) - A$. But since the arrival time of
-$J_{i, j}$ is unknown, the response time bound will be $F -
-A + (C_i - RCT_i)$ for which the value $F - A$ is maximal for all $A
-\in \mathbb{T}$.
+$I_{\sigma}$, $W_{\sigma}$, $IBF_i$) and satisfies
+\cref{hyp0,hyp1,hyp2,hyp3}. Note that we do not restrict the analysis
+to any scheduling policy. The semantics of the scheduling policy are
+only relevant for the concreate RTAs. \par
 
-\subsection{Abstract Response Time Bound}
+\subsection{Abstract Response Time Bound} \label{response-time aRTA}
 We have yet not placed any restrictions on the possible values of $A$
-except for the length of the busy window. But for the response time
+except for the length of the busy window. But for the response-time
 bound to be of any practical use we require a search space for $A$
-that is computable withing reasonable amount of time. To restrict
+that is computable within reasonable amount of time. To restrict
 this, we note that the $IBF_i$ is the only term that varies on A.
 Thus we need to consider only those offsets $A$ where $IBF_i$ has a
 unique value. We denote this set of all values of $A$ for which
-$IBF_i$ has a unique value as $\mathcal{A}_i$.
-With this restriction in place, we can finally state our response time bound as,
+$IBF_i$ has a unique value as $\mathbb{A}_i$. Notice we directly
+assume that solution for the response-time recurrence is in
+$\mathbb{A}$. But a concrete analysis of a scheduler must make sure that this
+is indeed verified.
 
-\begin{hypothesis} \label{Hypothesis4}
-  There exists a constant $R$ such that $\forall A \in \mathcal{A}_i,
+With this restriction in place, we can finally state our response-time bound as,
+
+\begin{theorem} \label{thm1}
+  Given a task $\tau_i$, and a schedule $\sigma$ that is consistent
+  with ($\tau_i$,
+  $I_{\sigma}$, $W_{\sigma}$, $IBF_i$) and satisfies
+  \cref{hyp0,hyp1,hyp2,hyp3}. We say a constant $R$ is a
+  response-time bound if $\forall A \in \mathbb{A}_i,
   \exists F$,
-  \begin{equation} \label{Equation1}
+  \begin{equation} \label{eqn1}
     F = RCT_i + IBF_i(A, F) \ \ \text{and} \ \ F + (C_i - RCT_i) - A \leq R
   \end{equation}
-\end{hypothesis}
+\end{theorem}
+\begin{proof}
+  Consider a job $J_{i, j}$ that arrives after a duration
+  $A$ from the start of the busy interval of the job $[t1, t2)$. Based
+  on \cref{job model}, we can be sure that the job will complete once it
+  receives $RCT_i$ amounts of service. By \cref{hyp2},
+  we know that $I_{\sigma}$ is false, when $J_{i, j}$ receives
+  service. Thus if we can find some $F \geq 0$ such that, $F = RCT_i +
+  IBF_i(A, F)$, then we can conclude that by time $t_1 + F$, $J_{i, j}$
+  has received
+  enough service to start $C^{last}_{i, j}$ and can now run to
+  completion (or has already been completed). Since $f_{i, j} \leq t_1
+  + F + (C_i - RCT_i)$, and by definition $A = a_{i, j} - t1$, we have
+  $r_{i, j} \leq F + (C_i - RCT_i) - A$. But since the arrival time of
+  $J_{i, j}$ is unknown, the response-time bound will be $F -
+  A + (C_i - RCT_i)$ for which the value $F - A$ is maximal for all $A
+  \in \mathbb{A}$. Thus we have obtained a response-time bound for $\tau_i$.
+\end{proof}
 
 To further improve our analysis, and have a tigher bound, we make use
 of the fact that our analysis assumes the tasks are \textit{sequential}.
 This will allow us to have a tigher bound on \textit{self-interference},
 ie interference due to jobs of the same task.
 
-\begin{hypothesis}(Sequential Tasks) \label{Hypothesis5}
+\begin{hypothesis}(Sequential Tasks) \label{hyp5}
   In schedule $\sigma$, for any two jobs $J_{i, j}$ and $J_{i, k}$ of
   $\tau_i$, if $a_{i, j} < a_{i, k}$, then forall instant $t$,
-  $\sigma(t) = J_{i, k} \Longleftarrow f_{i, j} \leq t$.
+  $\sigma(t) = J_{i, k} \Longleftrightarrow f_{i, j} \leq t$.
 \end{hypothesis}
 
 Now, let us denote $IBF^{other}_i$ as a bound on the interference due
 to jobs from other tasks.
 
-\begin{hypothesis} \label{Hypothesis6}
-  Given a job $J_{i, j}$ of task $\tau_i$, its busy-interval $[t1,
-  t2)$, and $J_{i, j}$'s arrival offset $A$ in the busy-interval, then
+\begin{hypothesis} \label{hyp6}
+  Given a job $J_{i, j}$ of task $\tau_i$, its busy interval $[t1,
+  t2)$, and $J_{i, j}$'s arrival offset $A$ in the busy interval, then
   $IBF^{other}_i(A, \Delta)$ bounds the interference due to jobs of
   other tasks in an interval $\Delta$ where $[t1, t1 + \Delta)
   \subseteq [t1, t2)$.
 \end{hypothesis}
 
 Now, we can write,
-\begin{equation} \label{Equation2}
+\begin{equation} \label{eqn2}
   IBF_i(A, \Delta) \triangleq IBF^{self}_i(A, \Delta) + IBF^{other}_i(A, \Delta)
 \end{equation}
 where $IBF^{self}_i$ denote self-interference. Recall from
-\ref{Task Model} that $RBF_i(\Delta)$ is an upper-bound
+\cref{task model} that $RBF_i(\Delta)$ is an upper-bound
 on the maximum workload of all jobs of $\tau_i$ in some interval
 $\Delta$. We can use this relation to obtain a bound on the maximum
 self-interference.
 
 \begin{lemma}
-  Given a job $J_{i, j}$ of task $\tau_i$, its busy-interval $[t1,
-  t2)$, and $J_{i, j}$'s arrival offset $A$ in the busy-interval,
+  Given a job $J_{i, j}$ of task $\tau_i$, its busy interval $[t1,
+  t2)$, and $J_{i, j}$'s arrival offset $A$ in the busy interval,
   $IBF^{self}_i(A, \Delta) \leq RBF_{i}(A + \epsilon) - C_i$.
 \end{lemma}
 \begin{proof}
-  According to hypothesis \ref{Hypothesis5}, all jobs of
+  According to \cref{hyp5}, all jobs of
   $\tau_i$ that arrives in the interval $[t1, t1 + A]$ will cause
   interference for $J_{i, j}$, but according to the definition of
   \textit{request-bound function}, $RBF_i(A + \epsilon)$ is a bound
@@ -400,21 +470,203 @@ self-interference.
   from the actual bound on $IBF^{self}_i$. Thus the inequality follows.
 \end{proof}
 
+Now that we have a bound on interference, we can refine our search space.
+We let our search space $\mathbb{A}_i$ include all arrival offsets
+$A$ such that either $RBF_i$ changes in value or $IBF_i^{other}$
+changes in value.
+
+Now, we state our response-time bound.
+
 \begin{theorem}
-  Under the assumptions in hypothesis \ref{Hypothesis4}
-  \ref{Hypothesis5} \ref{Hypothesis6}, a constant $R$ is a
+  Given a task $\tau_i$, and a schedule $\sigma$ that is consistent
+  with ($\tau_i$, $I_{\sigma}$, $W_{\sigma}$, $IBF_i$) and satisfies
+  \cref{hyp0,hyp1,hyp2,hyp3}.
+  Under the assumptions in \cref{hyp5,hyp6} , a
+  constant $R$ is a
   response-time bound for task $\tau_i$ if $\forall A \in
-  \mathcal{A}_i$, $\exists F$, such that
+  \mathbb{A}_i$, $\exists F$, such that
   \begin{align*}
-    & F = RCT_i + (RBF_i(A + \epsilon) - C_i) + IBF^{other}(A, F)
+    & F = RCT_i + (RBF_i(A + \epsilon) - C_i) + IBF_i^{other}(A, F)
     \ \ \text{and} \\
     & F + (C_i - RCT_i) - A \leq R
   \end{align*}
 \end{theorem}
+\begin{proof}
+  The result is immediately obvious from the proof of \cref{thm1}.
+\end{proof}
 
 \subsection{aRSA : Abstract RTA for Restricted Supply Processors}
-We have already discussed about "non-ideal" processors that are
+\label{aRSA}
+We have already discussed "non-ideal" processors in \cref{system model} that are
 subject to supply restrictions. In this section, we discuss the
 extension of aRTA framework to prove RTAs for processors with
 supply-restrictions. \\
-TODO : Write about aRSA
+We have discussed in \cref{system model} that $\phi(t)$ can become
+$0$ at some instant. We can collectively refer to such instances as
+\textit{blackout}. The important idea here is that we can consider an
+instant where the processor runs out of supply as interference. To
+make this consistent with aRTA we modify some definitions. \\
+Further, note that we stick to the idea that a \textit{ready} job is
+always scheduled, irrespective of the case that the instant might be
+a blackout period. Though this might appear counter intuitive, it
+prevents us from violating \textit{work-conservation} as described in
+\cref{uniprocessor scheduling}. Now we move on to some modifications
+that are integral for aRSA.
+
+\begin{hypothesis}(Abstract Work Conservation) \label{hyp7}
+  We have already defined abstract work-conservation for aRTA in
+  \cref{aRTA}. Here we modify the definition to use the function $\omega$.
+  Given $J_{i, j}$, its busy interval $[t1, t2)$ and $I_{\sigma}$, we
+  say that the schedule $\sigma$ satisfies abstract work-conservation if
+  $\forall t \in [t1, t2), I_{\sigma}(J_{i, j}, t)
+  \Longleftrightarrow \omega(t) \neq J_{i, j}$.
+  Also, note that, this definition works for aRTA as well, since
+  $\omega(t) = \sigma(t)$ in case of ideal processors.
+\end{hypothesis}
+
+Next, we denote the interference incurred by a job due to blackout as
+$I_{\sigma}^{black}$ and all other factors as $I_{\sigma}^{sup}$. We
+call $I_{\sigma}^{sup}$ as \textit{intra-interference}. Now, we have
+$I_{\sigma}^{black}(J_{i, j}, t) \triangleq (\phi(t) = 0)$
+$I_{\sigma} = I_{\sigma}^{sup} \vee I_{\sigma}^{black}$. Further, we denote the
+cumulative interference incurred by a job $J_{i, j}$ due to
+blackout as $C_I^{black}$ and the \textit{cumulative
+intra-interference} as $C_{I}^{sup}$. We can define it as, given a
+job $J_{i, j}$ and an interval $[t1, t2)$,
+
+\begin{equation*}
+  C_I^{black}(J_{i, j},
+  [t1, t2)) \triangleq \sum_{t1 \leq t < t2}{\llbracket I_{\sigma}^{black}
+  \rrbracket}
+\end{equation*}
+
+and
+
+\begin{equation*}
+  C_I^{sup}(J_{i, j}, [t1, t2)) \triangleq \sum_{t1 <= t <
+  t2}{\llbracket I_{\sigma}^{sup}(J_{i, j}, t)
+  \rrbracket}
+\end{equation*}
+
+Using these definitions, we can write,
+\begin{equation} \label{eqn3}
+  C_I(J_{i, j}, [t1, t2)) = C_I^{black}(J_{i, j}, [t1, t2)) +
+  C_I^{sup}(J_{i, j}, [t1, t2))
+\end{equation}
+
+Additionally, we denote the
+cumulative interfering workload of a job $J_{i, j}$ due to
+blackout as $C_W^{black}$ and the remaining due to all other factors
+as $C_{W}^{sup}$. We can define it as, given a
+job $J_{i, j}$ and an interval $[t1, t2)$, $C_W^{black}(J_{i, j},
+[t1, t2)) \triangleq \sum_{t1 \leq t < t2}{\llbracket \phi(t) = 0
+\rrbracket}$ and $C_I^{sup}(J_{i, j}, [t1, t2)) \triangleq \sum_{t1 <= t <
+t2}{W_{\sigma}^{sup}(J_{i, j}, t)}$. \\
+
+In \cref{system model}, we discussed the property of
+\textit{supply-bound function}(SBF). It provides a bound on the minimum
+service the processor can provide in an interval. We can write it as,
+
+\begin{hypothesis} \label{hyp8}
+  $SBF(\Delta) \leq \sum_{t1
+  <= t < t1 + \Delta}{\llbracket \phi(t) > 0 \rrbracket}$ for any
+  interval $[t1, t1 + \Delta)$
+\end{hypothesis}
+
+Now we can proceed to prove a bound on $C_I^{black}$.
+
+\begin{lemma} \label{lemma1}
+  Given a job $J_{i, j}$, its busy interval $[t1, t2)$, and any
+  duration $\Delta$ such that $[t1, t1+ \Delta) \subseteq [t1, t2)$,
+  then $C_I^{black}(J_{i, j}, [t1, t1 + \Delta)) \leq \Delta - SBF(\Delta)$.
+\end{lemma}
+\begin{proof}
+  This can be deduced from the fact that, we can write
+  \begin{equation*}
+    \Delta =
+    C_I^{black}(J_{i, j}, [t1, t1 + \Delta)) + \llbracket \phi(t) > 0,
+    \rrbracket
+  \end{equation*}
+  ie. at any instant in inside the interval the processor
+  may either have supply or not. Now, the result is immediately
+  obvious from \cref{hyp8}.
+\end{proof}
+
+Now, we define a bound on $C_I^{sup}$,
+
+\begin{definition}(Intra-Interference Bound Function)
+  We define intra-interference bound function as $IIBF_{i} :
+  \mathbb{T} \times \mathbb{T} \rightarrow \mathbb{T}$.
+  $IIBF_i(A, \Delta)$ gives
+  an upper-bound on the \textit{intra-interference} incurred by a job $J_{i,
+  j}$ of task $\tau_i$ during an interval of length $\Delta$ given
+  that the job arrives in its busy interval with an arrival offset $A$.
+\end{definition}
+
+\begin{hypothesis}(Bound on Intra-Interference) \label{hyp9}
+  Given a job $J_{i, j}$, its busy interval $[t1, t2)$, the arrival
+  offset $A$, and any duration $\Delta$ such that $[t1, t1 + \Delta)
+  \subseteq [t1, t2)$, then \\ $C_I^{sup}(J_{i, j}, [t1, t1 + \Delta)) \leq
+  IIBF_i(A, \Delta)$.
+\end{hypothesis}
+
+Now, we can define $IBF_i$ as in \cref{ibf}. Given a job $J_{i, j}$,
+its busy interval $[t1, t2)$, the arrival
+offset $A$, and any duration $\Delta$ such that $[t1, t1 + \Delta)
+\subseteq [t1, t2)$, then
+\begin{equation} \label{eqn:IBF aRSA}
+  IBF_i(A, \Delta) = \Delta - SBF(\Delta) + IIBF_i(A, \Delta)
+\end{equation}
+
+From \cref{eqn3,lemma1,hyp9}, we can conclude that,
+\begin{equation}
+  C_I(J_{i, j}, [t1, t1 + \Delta)) \leq \Delta - SBF(\Delta) +
+  IIBF_i(A, \Delta)
+\end{equation}
+
+Now, we can move to our response-time bound, but before that we place
+some restrictions on our search space for the arrival offset $A$ as
+dicussed in \cref{response-time aRTA}. For that we observe that in
+\cref{eqn:IBF aRSA} the only term that depends on $A$ is $IIBF_i$, so
+we let $\mathbb{A}_i$ denote the set of all value of $A$ where
+$IIBF_i$ has a unique value. Now, this will be our modified search space.
+
+Now, we state our response-time bound,
+
+\begin{theorem} \label{thm2}
+  Given a task $\tau_i$, and a schedule $\sigma$ that is consistent
+  with ($\tau_i$, $I_{\sigma}$, $W_{\sigma}$, $IBF_i$) and satisfies
+  \cref{hyp7,hyp0,hyp1}.
+  Under the assumptions in \cref{hyp8,hyp9}
+  There exists a constant $R$ such that $\forall A \in \mathbb{A}_i,
+  \exists F$,
+  \begin{equation}
+    SBF(F) = RCT_i + IIBF_i(A, F) \ \ \text{and} \ \ SBF(F) + (C_i -
+    RCT_i) - A \leq R
+  \end{equation}
+\end{theorem}
+\begin{proof}
+  The proof follows a similar argument to one in \cref{thm1}.
+\end{proof}
+
+Now, assuming \cref{hyp5}, we can have a response-time bound in
+case of sequential tasks.
+\begin{theorem}
+  Given a task $\tau_i$, and a schedule $\sigma$ that is consistent
+  with ($\tau_i$, $I_{\sigma}$, $W_{\sigma}$, $IBF_i$) and satisfies
+  \cref{hyp7,hyp0,hyp1}.
+  Under the assumptions in \cref{hyp5,hyp8,hyp9}
+  a constant $R$ is a response-time bound for task $\tau_i$ if $\forall A \in
+  \mathbb{A}_i$, $\exists F$, such that
+  \begin{align*}
+    & SBF(F) = RCT_i + (RBF_i(A + \epsilon) - C_i) + IIBF_i^{other}(A, F)
+    \ \ \text{and} \\
+    & SBF(F) + (C_i - RCT_i) - A \leq R
+  \end{align*}
+\end{theorem}
+\begin{proof}
+  The result follows directly from \cref{thm2}.
+\end{proof}
+
+With this we have established the basis for our analysis using aRTA
+for restricted-supply processors.
